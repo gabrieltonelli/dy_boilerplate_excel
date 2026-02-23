@@ -9,6 +9,7 @@ import {
     Button,
     TextField,
     Box,
+    MenuItem,
 } from '@mui/material';
 
 interface RecordDialogProps {
@@ -18,6 +19,7 @@ interface RecordDialogProps {
     headers: string[];
     initialData?: any;
     title: string;
+    fieldOptions?: { [key: string]: string[] };
 }
 
 export default function RecordDialog({
@@ -27,6 +29,7 @@ export default function RecordDialog({
     headers,
     initialData,
     title,
+    fieldOptions = {},
 }: RecordDialogProps) {
     const [formData, setFormData] = useState<any>({});
 
@@ -34,7 +37,23 @@ export default function RecordDialog({
         if (initialData) {
             setFormData(initialData);
         } else {
-            const emptyData = headers.reduce((acc, h) => ({ ...acc, [h]: '' }), {});
+            const now = new Date();
+            // Simpler local ISO format: YYYY-MM-DDTHH:mm
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const localISODate = `${year}-${month}-${day}T${hours}:${minutes}`;
+
+            const emptyData = headers.reduce((acc, h) => {
+                const hLower = h.toLowerCase();
+                const isDate = hLower.includes('fecha') || hLower.includes('date') || hLower.includes('hora') || hLower.includes('time');
+                return {
+                    ...acc,
+                    [h]: isDate ? localISODate : ''
+                };
+            }, {});
             setFormData(emptyData);
         }
     }, [initialData, headers, open]);
@@ -45,6 +64,27 @@ export default function RecordDialog({
 
     const handleSave = () => {
         onSave(formData);
+    };
+
+    const isDateField = (header: string) => {
+        const h = header.toLowerCase();
+        return h.includes('fecha') || h.includes('date') || h.includes('hora') || h.includes('time');
+    };
+
+    const formatValueForInput = (header: string, value: any) => {
+        if (!value) return '';
+        if (isDateField(header)) {
+            try {
+                const date = new Date(value);
+                if (!isNaN(date.getTime())) {
+                    // format YYYY-MM-DDTHH:mm for datetime-local
+                    return date.toISOString().slice(0, 16);
+                }
+            } catch (e) {
+                return value;
+            }
+        }
+        return value;
     };
 
     return (
@@ -60,17 +100,28 @@ export default function RecordDialog({
                         }}
                     >
                         {headers.map((header) => {
-                            if (header.toLowerCase() === 'id') return null; // ID is usually auto-managed
+                            if (header.toLowerCase() === 'id') return null;
+                            const isDate = isDateField(header);
+                            const options = fieldOptions[header] || fieldOptions[header.toLowerCase()];
+
                             return (
                                 <TextField
                                     key={header}
                                     label={header}
+                                    type={isDate ? "datetime-local" : "text"}
+                                    select={!!options}
                                     fullWidth
-                                    value={formData[header] || ''}
+                                    value={formatValueForInput(header, formData[header])}
                                     onChange={handleChange(header)}
                                     variant="outlined"
                                     InputLabelProps={{ shrink: true }}
-                                />
+                                >
+                                    {options && options.map((option) => (
+                                        <MenuItem key={option} value={option}>
+                                            {option}
+                                        </MenuItem>
+                                    ))}
+                                </TextField>
                             );
                         })}
                     </Box>

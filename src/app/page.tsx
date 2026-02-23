@@ -27,11 +27,13 @@ export default function Dashboard() {
   const [sheets, setSheets] = useState<SheetInfo[]>([]);
   const [currentSheetIndex, setCurrentSheetIndex] = useState(0);
   const [data, setData] = useState<any[]>([]);
+  const [clients, setClients] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [openDialog, setOpenDialog] = useState(false);
   const [editingRecord, setEditingRecord] = useState<any | null>(null);
 
   useEffect(() => {
+    // Load sheets
     fetch('/api/sheets')
       .then(res => res.json())
       .then(data => {
@@ -40,6 +42,18 @@ export default function Dashboard() {
           loadSheetData(data[0].name);
         }
       });
+
+    // Load clients for dropdown
+    fetch('/api/data/Clientes')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) {
+          // Use 'Descripción' or 'Nombre' if available
+          const names = data.map(c => c.Descripción || c.descripcion || c.Nombre || c.nombre).filter(Boolean);
+          setClients(names);
+        }
+      })
+      .catch(err => console.error('Error loading clients:', err));
   }, []);
 
   const loadSheetData = async (sheetName: string) => {
@@ -65,18 +79,31 @@ export default function Dashboard() {
   })) : [];
 
   const handleSave = async (record: any) => {
+    console.log('Saving record:', record);
     const method = editingRecord ? 'PUT' : 'POST';
     const body = editingRecord ? { ...record, id: editingRecord.id } : record;
 
-    await fetch(`/api/data/${currentSheet.name}`, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    try {
+      const response = await fetch(`/api/data/${currentSheet.name}`, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
 
-    setOpenDialog(false);
-    setEditingRecord(null);
-    loadSheetData(currentSheet.name);
+      const result = await response.json();
+      console.log('Save result:', result);
+
+      if (!response.ok) {
+        alert('Error al guardar: ' + (result.error || response.statusText));
+      } else {
+        setOpenDialog(false);
+        setEditingRecord(null);
+        loadSheetData(currentSheet.name);
+      }
+    } catch (error: any) {
+      console.error('Fetch error:', error);
+      alert('Error de conexión al intentar guardar.');
+    }
   };
 
   return (
@@ -166,6 +193,10 @@ export default function Dashboard() {
           headers={currentSheet.headers}
           initialData={editingRecord}
           title={editingRecord ? 'Editar Registro' : 'Nuevo Registro'}
+          fieldOptions={{
+            'Cliente': clients,
+            'cliente': clients
+          }}
         />
       )}
     </Box>

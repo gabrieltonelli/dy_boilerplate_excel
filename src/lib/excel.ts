@@ -4,7 +4,14 @@ import fs from 'fs';
 
 const EXCEL_FILE_PATH = process.env.EXCEL_PATH || 'data/mi_ecxel.xlsx';
 
+function logToFile(message: string) {
+    const logPath = path.join(process.cwd(), 'debug.log');
+    const timestamp = new Date().toISOString();
+    fs.appendFileSync(logPath, `[${timestamp}] ${message}\n`);
+}
+
 export async function getWorkbook() {
+    logToFile('Fetching workbook...');
     const filePath = path.join(process.cwd(), EXCEL_FILE_PATH);
     const workbook = new ExcelJS.Workbook();
 
@@ -13,7 +20,14 @@ export async function getWorkbook() {
     } else {
         // Create new if not exists (for boilerplate robustness)
         const sheet = workbook.addWorksheet('Registros');
-        sheet.getRow(1).values = ['ID', 'Fecha', 'Detalle'];
+        sheet.getRow(1).values = ['ID', 'Fecha', 'Cliente', 'Detalle'];
+
+        const clientSheet = workbook.addWorksheet('Cliente');
+        clientSheet.getRow(1).values = ['ID', 'Nombre'];
+        clientSheet.addRow([1, 'Cliente A']);
+        clientSheet.addRow([2, 'Cliente B']);
+        clientSheet.addRow([3, 'Cliente C']);
+
         await workbook.xlsx.writeFile(filePath);
     }
 
@@ -49,26 +63,46 @@ export async function getSheetData(sheetName: string) {
     return data;
 }
 
+const processValue = (value: any) => {
+    if (typeof value === 'string' && value.includes('T') && !isNaN(Date.parse(value))) {
+        return new Date(value);
+    }
+    return value;
+};
+
 export async function addRow(sheetName: string, rowData: any) {
-    const workbook = await getWorkbook();
-    const worksheet = workbook.getWorksheet(sheetName);
-    if (!worksheet) throw new Error(`Sheet ${sheetName} not found`);
+    try {
+        logToFile(`Adding row to ${sheetName}: ${JSON.stringify(rowData)}`);
+        const workbook = await getWorkbook();
+        const worksheet = workbook.getWorksheet(sheetName);
+        if (!worksheet) {
+            logToFile(`Error: Sheet ${sheetName} not found`);
+            throw new Error(`Sheet ${sheetName} not found`);
+        }
 
-    const headers: string[] = [];
-    worksheet.getRow(1).eachCell((cell, colNumber) => {
-        headers[colNumber] = cell.value?.toString() || '';
-    });
+        const headerRow = worksheet.getRow(1);
+        const newRowValues: any[] = [];
 
-    const newRowValues: any[] = [];
-    headers.forEach((header, index) => {
-        if (index === 0) return; // Skip 0 index of array
-        newRowValues[index] = rowData[header] || '';
-    });
+        headerRow.eachCell({ includeEmpty: false }, (cell, colNumber) => {
+            const header = cell.value?.toString();
+            if (header && rowData[header] !== undefined) {
+                newRowValues[colNumber - 1] = processValue(rowData[header]);
+            } else {
+                newRowValues[colNumber - 1] = '';
+            }
+        });
 
-    worksheet.addRow(newRowValues);
+        logToFile(`Row values to add: ${JSON.stringify(newRowValues)}`);
+        worksheet.addRow(newRowValues);
 
-    const filePath = path.join(process.cwd(), EXCEL_FILE_PATH);
-    await workbook.xlsx.writeFile(filePath);
+        const filePath = path.join(process.cwd(), EXCEL_FILE_PATH);
+        logToFile(`Writing to file: ${filePath}`);
+        await workbook.xlsx.writeFile(filePath);
+        logToFile('Write successful');
+    } catch (error: any) {
+        logToFile(`CRITICAL ERROR in addRow: ${error.message}\n${error.stack}`);
+        throw error;
+    }
 }
 
 export async function updateRow(sheetName: string, id: number, rowData: any) {
@@ -77,15 +111,15 @@ export async function updateRow(sheetName: string, id: number, rowData: any) {
     if (!worksheet) throw new Error(`Sheet ${sheetName} not found`);
 
     const row = worksheet.getRow(id);
-    const headers: string[] = [];
-    worksheet.getRow(1).eachCell((cell, colNumber) => {
-        headers[colNumber] = cell.value?.toString() || '';
-    });
+    const headerRow = worksheet.getRow(1);
 
-    headers.forEach((header, index) => {
-        if (index === 0) return;
-        if (rowData[header] !== undefined) {
-            row.getCell(index).value = rowData[header];
+    console.log(`Updating row ${id} in ${sheetName} with data:`, rowData);
+
+    headerRow.eachCell({ includeEmpty: false }, (cell, colNumber) => {
+        const header = cell.value?.toString();
+        if (header && rowData[header] !== undefined) {
+            // row.getCell(colNumber) is 1-based, which is correct
+            row.getCell(colNumber).value = processValue(rowData[header]);
         }
     });
 

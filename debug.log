@@ -1,0 +1,26 @@
+[2026-02-23T14:50:15.441Z] Adding row to Registros: {"Fecha y Hora":"2026-02-23T12:00","Cliente":"Cliente A","Cantidad":"1"}
+[2026-02-23T14:50:15.442Z] Fetching workbook...
+[2026-02-23T14:50:15.505Z] Row values to add: ["2026-02-23T15:00:00.000Z","Cliente A","1"]
+[2026-02-23T14:50:15.506Z] Writing to file: C:\Users\gabrielt\OneDrive - Don Yeyo S.A\Documentos\Proyectos\Boilerplates\boilerplate_excel\data\mi_ecxel.xlsx
+[2026-02-23T14:50:15.528Z] CRITICAL ERROR in addRow: EBUSY: resource busy or locked, open 'C:\Users\gabrielt\OneDrive - Don Yeyo S.A\Documentos\Proyectos\Boilerplates\boilerplate_excel\data\mi_ecxel.xlsx'
+Error: EBUSY: resource busy or locked, open 'C:\Users\gabrielt\OneDrive - Don Yeyo S.A\Documentos\Proyectos\Boilerplates\boilerplate_excel\data\mi_ecxel.xlsx'
+[2026-02-23T14:51:39.038Z] Adding row to Registros: {"Fecha y Hora":"2026-02-23T11:51","Cliente":"Cliente 1","Cantidad":"hgjghj"}
+[2026-02-23T14:51:39.039Z] Fetching workbook...
+[2026-02-23T14:51:39.110Z] Row values to add: ["2026-02-23T14:51:00.000Z","Cliente 1","hgjghj"]
+[2026-02-23T14:51:39.111Z] Writing to file: C:\Users\gabrielt\OneDrive - Don Yeyo S.A\Documentos\Proyectos\Boilerplates\boilerplate_excel\data\mi_ecxel.xlsx
+[2026-02-23T14:51:39.136Z] CRITICAL ERROR in addRow: EBUSY: resource busy or locked, open 'C:\Users\gabrielt\OneDrive - Don Yeyo S.A\Documentos\Proyectos\Boilerplates\boilerplate_excel\data\mi_ecxel.xlsx'
+Error: EBUSY: resource busy or locked, open 'C:\Users\gabrielt\OneDrive - Don Yeyo S.A\Documentos\Proyectos\Boilerplates\boilerplate_excel\data\mi_ecxel.xlsx'
+[2026-02-23T14:51:54.039Z] Adding row to Registros: {"Fecha y Hora":"2026-02-23T11:51","Cliente":"Cliente 1","Cantidad":"hgjghj"}
+[2026-02-23T14:51:54.043Z] Fetching workbook...
+[2026-02-23T14:51:54.155Z] Row values to add: ["2026-02-23T14:51:00.000Z","Cliente 1","hgjghj"]
+[2026-02-23T14:51:54.157Z] Writing to file: C:\Users\gabrielt\OneDrive - Don Yeyo S.A\Documentos\Proyectos\Boilerplates\boilerplate_excel\data\mi_ecxel.xlsx
+[2026-02-23T14:51:54.189Z] Write successful
+[2026-02-23T14:51:54.229Z] Fetching workbook...
+[2026-02-23T14:52:06.902Z] Adding row to Registros: {"Fecha y Hora":"2026-02-23T11:52","Cliente":"Cliente 3","Cantidad":"jjjjjj"}
+[2026-02-23T14:52:06.903Z] Fetching workbook...
+[2026-02-23T14:52:06.985Z] Row values to add: ["2026-02-23T14:52:00.000Z","Cliente 3","jjjjjj"]
+[2026-02-23T14:52:06.987Z] Writing to file: C:\Users\gabrielt\OneDrive - Don Yeyo S.A\Documentos\Proyectos\Boilerplates\boilerplate_excel\data\mi_ecxel.xlsx
+[2026-02-23T14:52:07.019Z] Write successful
+[2026-02-23T14:52:07.071Z] Fetching workbook...
+[2026-02-23T14:52:13.241Z] Fetching workbook...
+[2026-02-23T14:52:13.373Z] Fetching workbook...

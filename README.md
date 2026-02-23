@@ -1,51 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Excel Admin Boilerplate
 
-## Getting Started
+Este es un proyecto base diseñado para crear rápidamente pequeños sistemas de administración utilizando una hoja de cálculo de Excel (`.xlsx`) como base de datos central. Es una alternativa moderna y flexible a herramientas como AppSheet o Power Apps, utilizando **React (Next.js)**, **Material UI** y **ExcelJS**.
 
-First, run the development server:
+## Características
 
+- 🚀 **Dashboard Dinámico**: Visualización de datos en grilla (DataGrid) que se adapta automáticamente a las columnas del Excel.
+- 📝 **ABM Automático**: Generación de formularios de creación y edición basados en los encabezados de la planilla.
+- 🌙 **Dark Mode Premium**: Interfaz moderna y profesional configurada por defecto.
+- 📱 **Responsive**: Diseño optimizado para uso en escritorio y dispositivos móviles.
+- 🔐 **Autenticación M365**: Soporte opcional para login corporativo con Microsoft 365.
+- ☁️ **Listo para Desplegar**: Configurado para Railway o Netlify.
+
+## Primeros Pasos
+
+### 1. Requisitos
+- Node.js 18+
+- Un archivo Excel (`.xlsx`) en la carpeta `/data`.
+
+### 2. Instalación
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Configuración
+Copia el archivo de ejemplo y configura tus variables:
+```bash
+cp .env.example .env
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 4. Servidor de Desarrollo
+```bash
+npm run dev
+```
+Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Configuración de Autenticación Microsoft 365 (Opcional)
 
-To learn more about Next.js, take a look at the following resources:
+Para habilitar el login con cuentas de tu organización:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Registra la App en Azure Portal**:
+   - Ve a [Azure ID (Entra ID) -> App Registrations](https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade).
+   - Crea un "New Registration".
+   - En **Redirect URI**, selecciona "Web" y usa: `http://localhost:3000/api/auth/callback/azure-ad` (ajustar para producción).
+   - Genera un "Client Secret" en la sección **Certificates & secrets**.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. **Configura el `.env`**:
+   ```bash
+   ENABLE_M365_AUTH=true
+   AZURE_AD_CLIENT_ID=tu_client_id_aca
+   AZURE_AD_CLIENT_SECRET=tu_client_secret_aca
+   AZURE_AD_TENANT_ID=tu_tenant_id_aca
+   NEXTAUTH_SECRET=genera_un_secreto_aleatorio
+   NEXTAUTH_URL=http://localhost:3000
+   ```
+
+3. **Funcionamiento**:
+   Cuando `ENABLE_M365_AUTH` es `true`, el middleware redirigirá automáticamente a los usuarios no autenticados a la página de login de Microsoft.
+
+---
+
+## Personalización
+
+### Agregar nuevos campos
+No necesitas tocar el código para agregar campos al formulario:
+1. Abre el archivo Excel ubicado en la ruta definida en `EXCEL_PATH`.
+2. Agrega una nueva columna en la primera fila (encabezado).
+3. Reinicia o refresca la aplicación. La grilla y los formularios detectarán el nuevo campo automáticamente.
+
+### Estilo
+Puedes modificar los colores principales en el archivo `.env` o directamente en `src/components/ThemeRegistry/ThemeRegistry.tsx`.
+
+---
 
 ## Despliegue
 
 ### Railway (Recomendado)
 1. Conecta tu repositorio.
-2. Agrega una **Volume** y móntala en `/app/data` para que los cambios en el Excel persistan.
+2. Agrega una **Volume** y móntala en `/app/data` para que los cambios en el archivo Excel persistan entre reinicios.
 3. Configura las variables de entorno en el panel de Railway.
 
 ### Netlify
 1. Conecta tu repositorio.
-2. Nota: Netlify tiene un sistema de archivos efímero. Los cambios en el Excel no persistirán a menos que uses una base de datos externa o un servicio de almacenamiento como S3 y adaptes el `excel.ts`.
-
-## Personalización
-
-Para agregar nuevos campos, simplemente edita la primera fila de tu archivo Excel. El sistema detectará automáticamente las nuevas columnas y generará los campos en los formularios.
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+2. **Importante**: Netlify posee un sistema de archivos efímero. Los cambios en el Excel se perderán al redesplegar. Si necesitas persistencia real en Netlify, considera usar una API externa o un repositorio git para guardar el archivo (no recomendado para alta frecuencia).
