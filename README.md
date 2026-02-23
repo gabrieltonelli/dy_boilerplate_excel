@@ -44,7 +44,9 @@ Para habilitar el login con cuentas de tu organización:
    - Ve a [Azure ID (Entra ID) -> App Registrations](https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade).
    - Crea un "New Registration".
    - En **Redirect URI**, selecciona "Web" y usa: `http://localhost:3000/api/auth/callback/azure-ad` (ajustar para producción).
-   - Genera un "Client Secret" en la sección **Certificates & secrets**.
+   - **Obtener IDs**:
+     - El **Client ID** y el **Tenant ID** se encuentran en la página de "Overview" (Información general) de la aplicación registrada.
+     - Genera un **Client Secret** en la sección **Certificates & secrets**.
 
 2. **Configura el `.env`**:
    ```bash
